@@ -175,21 +175,38 @@
       text-transform: uppercase;
     }
 
-    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    .controls { 
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .settings-panel {
+      margin-top: 12px;
+      padding: 12px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
 
     button, .chip, select {
       appearance: none;
       border: 1px solid rgba(255,255,255,0.14);
       background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
       color: var(--text);
-      padding: 10px 12px;
-      border-radius: 12px;
+      padding: 8px 10px;
+      border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
+      font-size: 13px;
       letter-spacing: 0.3px;
       transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease;
       font-family: inherit;
-      font-size: inherit;
     }
     button:hover, select:hover { transform: translateY(-1px); }
     button:active { transform: translateY(0); }
@@ -205,6 +222,314 @@
     select option {
       background: var(--bg-2);
       color: var(--text);
+    }
+
+    .balance-control {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .balance-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .balance-label {
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .balance-display {
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-label {
+      font-size: 9px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      min-width: 30px;
+      text-align: center;
+    }
+
+    .balance-slider {
+      flex: 1;
+      height: 6px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 3px;
+      outline: none;
+      appearance: none;
+      cursor: pointer;
+    }
+
+    .balance-slider::-webkit-slider-thumb {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(45deg, var(--accent), var(--accent-2));
+      border-radius: 50%;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(124,108,255,0.3);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .balance-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+      box-shadow: 0 4px 12px rgba(124,108,255,0.5);
+    }
+
+    .balance-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      background: linear-gradient(45deg, var(--accent), var(--accent-2));
+      border-radius: 50%;
+      cursor: pointer;
+      border: none;
+      box-shadow: 0 2px 8px rgba(124,108,255,0.3);
+    }
+
+    .hunt-button {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border: 1px solid rgba(255,255,255,0.2);
+      color: white;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(124,108,255,0.3);
+      animation: pulse 2s infinite;
+      white-space: nowrap;
+    }
+
+    .hunt-button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(124,108,255,0.5);
+    }
+
+    .hunt-button:active {
+      transform: translateY(0);
+    }
+
+    .hunt-button.hidden {
+      display: none;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 2px 6px rgba(124,108,255,0.3); }
+      50% { box-shadow: 0 2px 12px rgba(124,108,255,0.6); }
+    }
+
+    /* Chatbox Styles */
+    .chatbox {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .chat-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: rgba(255,255,255,0.05);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+
+    .chat-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .chat-toggle {
+      background: none;
+      border: none;
+      font-size: 14px;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 6px;
+      transition: background 0.2s ease;
+    }
+
+    .chat-toggle:hover {
+      background: rgba(255,255,255,0.1);
+    }
+
+    .chat-messages {
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .chat-messages::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .chat-messages::-webkit-scrollbar-track {
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+    }
+
+    .chat-messages::-webkit-scrollbar-thumb {
+      background: rgba(255,255,255,0.2);
+      border-radius: 2px;
+    }
+
+    .chat-message {
+      display: flex;
+      gap: 8px;
+      animation: messageSlideIn 0.3s ease-out;
+    }
+
+    .chat-message.collapsed {
+      display: none;
+    }
+
+    @keyframes messageSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .message-content {
+      background: rgba(255,255,255,0.06);
+      border-radius: 8px;
+      padding: 8px 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .character-name {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .message-text {
+      font-size: 12px;
+      line-height: 1.4;
+      color: var(--text);
+    }
+
+    /* Character-specific styling */
+    .chat-message.celine .character-name { color: #ff6b9d; }
+    .chat-message.celine .message-content { border-left: 3px solid #ff6b9d; }
+
+    .chat-message.rumi .character-name { color: #7c6cff; }
+    .chat-message.rumi .message-content { border-left: 3px solid #7c6cff; }
+
+    .chat-message.mira .character-name { color: #51d39f; }
+    .chat-message.mira .message-content { border-left: 3px solid #51d39f; }
+
+    .chat-message.zoey .character-name { color: #ffd166; }
+    .chat-message.zoey .message-content { border-left: 3px solid #ffd166; }
+
+    .chat-message.jinu .character-name { color: #ff8c42; }
+    .chat-message.jinu .message-content { border-left: 3px solid #ff8c42; }
+
+    .chat-message.gwi-ma .character-name { color: #e63946; }
+    .chat-message.gwi-ma .message-content { 
+      border-left: 3px solid #e63946; 
+      background: rgba(230, 57, 70, 0.1);
+    }
+
+    .chat-message.system .character-name { color: var(--muted); }
+    .chat-message.system .message-content { border-left: 3px solid var(--muted); }
+
+    .chat-message.positive .message-content { 
+      background: rgba(81, 211, 159, 0.08);
+    }
+
+    .chat-message.negative .message-content { 
+      background: rgba(230, 57, 70, 0.08);
+    }
+
+    .chat-message.neutral .message-content { 
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    @media (max-width: 900px) {
+      .settings-panel {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+      }
+      
+      .balance-control {
+        align-items: center;
+      }
+      
+      .balance-info {
+        justify-content: center;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        justify-content: center;
+      }
+      
+      .settings-panel {
+        padding: 10px;
+        margin-top: 10px;
+      }
+      
+      .balance-info {
+        flex-direction: column;
+        gap: 4px;
+        text-align: center;
+      }
+      
+      .slider-row {
+        gap: 8px;
+      }
+      
+      .slider-label {
+        font-size: 8px;
+        min-width: 25px;
+      }
+
+      .chatbox {
+        margin-top: 12px;
+      }
+
+      .chat-messages {
+        max-height: 150px;
+      }
     }
 
     .stats {
@@ -309,15 +634,20 @@
     .sidebar {
       display: grid;
       grid-auto-rows: max-content;
-      gap: 12px;
+      gap: 16px;
       max-height: calc(100vh - 120px);
       overflow: hidden;
+    }
+
+    .sidebar .header {
+      margin-bottom: 0;
     }
 
     @media (max-width: 900px) {
       .sidebar {
         max-height: none;
         overflow: visible;
+        gap: 12px;
       }
     }
 
@@ -449,6 +779,21 @@
             <option value="hard">Hard</option>
           </select>
         </div>
+        
+        <div class="settings-panel">
+          <div class="balance-control">
+            <div class="balance-info">
+              <span class="balance-label">Balance:</span>
+              <span id="balanceDisplay" class="balance-display">5 Core • 5 General</span>
+            </div>
+            <div class="slider-row">
+              <span class="slider-label">General</span>
+              <input type="range" id="balanceSlider" min="0" max="10" value="5" class="balance-slider" title="Adjust core vs general word balance">
+              <span class="slider-label">Core</span>
+            </div>
+          </div>
+          <button id="huntBtn" class="hunt-button hidden" title="Start new game with current settings">Hunt!</button>
+        </div>
       </div>
       <div class="stats" id="stats"></div>
     </div>
@@ -464,6 +809,21 @@
       </div>
       <div id="wordList" class="list" aria-live="polite"></div>
       <div class="footer-note">Drag across letters in straight lines. Words may be backwards.</div>
+      
+      <div class="chatbox">
+        <div class="chat-header">
+          <span class="chat-title">Hunter Comms</span>
+          <button id="chatToggle" class="chat-toggle" title="Toggle chat">💬</button>
+        </div>
+        <div id="chatMessages" class="chat-messages">
+          <div class="chat-message system">
+            <div class="message-content">
+              <span class="character-name">System</span>
+              <span class="message-text">Welcome, Hunter. Ready to begin?</span>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -484,9 +844,16 @@
       // Configuration
       let CORE_WORDS = []; // Highly specific K-pop Demon Hunter words
       let GENERAL_WORDS = []; // General movie-related words
-      const CORE_WORDS_PER_GAME = 5;
-      const GENERAL_WORDS_PER_GAME = 5;
-      const TOTAL_WORDS_PER_GAME = CORE_WORDS_PER_GAME + GENERAL_WORDS_PER_GAME;
+      let coreWordsPerGame = 5; // Dynamic - controlled by slider
+      let generalWordsPerGame = 5; // Dynamic - controlled by slider
+      const TOTAL_WORDS_PER_GAME = 10; // Always 10 total words
+      let currentBalance = 5; // 0 = all general, 10 = all core, 5 = balanced
+
+      // Chat system
+      let QUOTES = {}; // Will be loaded from quotes.json
+      let chatCollapsed = false;
+      let wordsFoundThisGame = 0;
+      let lastHintTime = 0;
       
       // Difficulty settings
       let currentDifficulty = 'medium';
@@ -567,6 +934,94 @@
       showToast._t = setTimeout(() => t.classList.remove('show'), 1600);
     }
 
+    // Load quotes from external file
+    async function loadQuotes() {
+      try {
+        const response = await fetch('quotes.json');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        QUOTES = await response.json();
+        console.log('Loaded quotes successfully');
+        return true;
+      } catch (error) {
+        console.error('Failed to load quotes:', error);
+        // Fallback quotes if file loading fails
+        QUOTES = {
+          gameStart: [
+            { character: "System", text: "Welcome, Hunter. Ready to begin?", type: "system" }
+          ],
+          wordFound: [
+            { character: "System", text: "Word found! Keep hunting!", type: "positive" }
+          ],
+          hintUsed: [
+            { character: "System", text: "Need a little help? That's okay!", type: "neutral" }
+          ],
+          gameWon: [
+            { character: "System", text: "Congratulations! All words found!", type: "positive" }
+          ]
+        };
+        return false;
+      }
+    }
+
+    // Chat management functions
+    function getRandomQuote(category) {
+      if (!QUOTES[category] || QUOTES[category].length === 0) {
+        return null;
+      }
+      const quotes = QUOTES[category];
+      return quotes[randInt(0, quotes.length - 1)];
+    }
+
+    function addChatMessage(character, text, type = 'neutral') {
+      const chatMessages = $('#chatMessages');
+      if (!chatMessages) return;
+
+      const messageEl = el('div', { className: `chat-message ${character.toLowerCase().replace(/[^a-z]/g, '-')} ${type}` });
+      
+      const contentEl = el('div', { className: 'message-content' });
+      const nameEl = el('span', { className: 'character-name', textContent: character });
+      const textEl = el('span', { className: 'message-text', textContent: text });
+      
+      contentEl.appendChild(nameEl);
+      contentEl.appendChild(textEl);
+      messageEl.appendChild(contentEl);
+      
+      chatMessages.appendChild(messageEl);
+      
+      // Auto-scroll to bottom
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      
+      // Limit message history to prevent memory issues
+      const messages = chatMessages.querySelectorAll('.chat-message');
+      if (messages.length > 20) {
+        messages[0].remove();
+      }
+    }
+
+    function showQuote(category) {
+      const quote = getRandomQuote(category);
+      if (quote) {
+        addChatMessage(quote.character, quote.text, quote.type);
+      }
+    }
+
+    function toggleChat() {
+      const chatMessages = $('#chatMessages');
+      const chatToggle = $('#chatToggle');
+      
+      if (chatCollapsed) {
+        chatMessages.style.display = 'flex';
+        chatToggle.textContent = '💬';
+        chatCollapsed = false;
+      } else {
+        chatMessages.style.display = 'none';
+        chatToggle.textContent = '📜';
+        chatCollapsed = true;
+      }
+    }
+
     // Load core words from external file
     async function loadCoreWordlist() {
       try {
@@ -633,10 +1088,10 @@
       return coreLoaded && generalLoaded;
     }
 
-    // Select random words from both lists (5 core + 5 general)
+    // Select random words from both lists based on current balance
     function selectRandomWords() {
-      const coreWords = selectWordsFromList(CORE_WORDS, FALLBACK_CORE_WORDS, CORE_WORDS_PER_GAME);
-      const generalWords = selectWordsFromList(GENERAL_WORDS, FALLBACK_GENERAL_WORDS, GENERAL_WORDS_PER_GAME);
+      const coreWords = selectWordsFromList(CORE_WORDS, FALLBACK_CORE_WORDS, coreWordsPerGame);
+      const generalWords = selectWordsFromList(GENERAL_WORDS, FALLBACK_GENERAL_WORDS, generalWordsPerGame);
       
       return [...coreWords, ...generalWords];
     }
@@ -764,7 +1219,8 @@
       const coreCount = CORE_WORDS.length;
       const generalCount = GENERAL_WORDS.length;
       const difficultyName = DIFFICULTY_SETTINGS[currentDifficulty].name;
-      const wordCount = (coreCount > 0 || generalCount > 0) ? ` • ${coreCount} core + ${generalCount} general words • ${difficultyName}` : ` • ${difficultyName}`;
+      const balanceInfo = `${coreWordsPerGame} core + ${generalWordsPerGame} general`;
+      const wordCount = (coreCount > 0 || generalCount > 0) ? ` • ${balanceInfo} • ${difficultyName}` : ` • ${difficultyName}`;
       $('#stats').textContent = `Grid ${GRID_SIZE}×${GRID_SIZE} • ${total} words${wordCount}`;
     }
 
@@ -789,13 +1245,68 @@
         currentDifficulty = newDifficulty;
         saveDifficulty();
         updateProgress();
+        showHuntButton();
         showToast(`Difficulty changed to ${DIFFICULTY_SETTINGS[newDifficulty].name}`);
+      }
+    }
+
+    // Balance management
+    function updateBalance(value) {
+      currentBalance = parseInt(value);
+      coreWordsPerGame = currentBalance;
+      generalWordsPerGame = TOTAL_WORDS_PER_GAME - currentBalance;
+      
+      // Update display
+      updateBalanceDisplay();
+      showHuntButton();
+      saveBalance();
+    }
+
+    function updateBalanceDisplay() {
+      const display = $('#balanceDisplay');
+      if (display) {
+        display.textContent = `${coreWordsPerGame} Core • ${generalWordsPerGame} General`;
+      }
+    }
+
+    function loadBalance() {
+      const saved = localStorage.getItem('kpop-wordsearch-balance');
+      if (saved !== null) {
+        currentBalance = parseInt(saved);
+        coreWordsPerGame = currentBalance;
+        generalWordsPerGame = TOTAL_WORDS_PER_GAME - currentBalance;
+      }
+      
+      const slider = $('#balanceSlider');
+      if (slider) {
+        slider.value = currentBalance;
+      }
+      updateBalanceDisplay();
+    }
+
+    function saveBalance() {
+      localStorage.setItem('kpop-wordsearch-balance', currentBalance.toString());
+    }
+
+    function showHuntButton() {
+      const huntBtn = $('#huntBtn');
+      if (huntBtn) {
+        huntBtn.classList.remove('hidden');
+      }
+    }
+
+    function hideHuntButton() {
+      const huntBtn = $('#huntBtn');
+      if (huntBtn) {
+        huntBtn.classList.add('hidden');
       }
     }
 
     function markWordFound(word) {
       if (foundWords.has(word)) return;
       foundWords.add(word);
+      wordsFoundThisGame++;
+      
       const item = document.getElementById(`word-${word}`);
       if (item) {
         item.classList.add('found');
@@ -809,8 +1320,21 @@
         if (cell) cell.classList.add('found');
       }
       updateProgress();
+      
+      // Trigger chat message for word found
+      showQuote('wordFound');
+      
+      // Check for game completion
       if (foundWords.size === words.length) {
+        setTimeout(() => {
+          showQuote('gameWon');
+        }, 500);
         $('#winModal').classList.add('open');
+      } else if (wordsFoundThisGame > 5 && Math.random() < 0.3) {
+        // Occasionally show struggling messages if player is doing well (reverse psychology)
+        setTimeout(() => {
+          showQuote('struggling');
+        }, 1000);
       }
     }
 
@@ -1014,6 +1538,13 @@
       renderWordList(words);
       updateProgress();
       bindGridEvents();
+      hideHuntButton();
+      
+      // Reset chat state and show game start message
+      wordsFoundThisGame = 0;
+      setTimeout(() => {
+        showQuote('gameStart');
+      }, 500);
     }
 
     async function init() {
@@ -1033,9 +1564,20 @@
       $('#difficultySelect').addEventListener('change', (e) => {
         changeDifficulty(e.target.value);
       });
+      $('#balanceSlider').addEventListener('input', (e) => {
+        updateBalance(e.target.value);
+      });
+      $('#huntBtn').addEventListener('click', async () => {
+        hideHuntButton();
+        await generatePuzzle();
+      });
+      $('#chatToggle').addEventListener('click', () => {
+        toggleChat();
+      });
 
-      // Load saved difficulty preference
+      // Load saved preferences
       loadDifficulty();
+      loadBalance();
 
       // Prevent document scrolling during touch drag on iOS
       document.addEventListener('touchmove', (e) => {
@@ -1052,8 +1594,16 @@
         }
       }, { passive: true });
 
-      // Load wordlists and generate initial puzzle
+      // Load wordlists, quotes, and generate initial puzzle
       await loadWordlists();
+      await loadQuotes();
+      
+      // Clear initial system message
+      const chatMessages = $('#chatMessages');
+      if (chatMessages) {
+        chatMessages.innerHTML = '';
+      }
+      
       await generatePuzzle();
       
       // Observe size changes
@@ -1067,9 +1617,10 @@
     function showHint() {
       const remaining = words.filter(w => !foundWords.has(w));
       if (remaining.length === 0) {
-        showToast('All words found!');
+        addChatMessage('System', 'All words found! No more hints needed.', 'positive');
         return;
       }
+      
       const word = remaining[randInt(0, remaining.length - 1)];
       const path = placedWordPaths.get(word);
       if (!path || path.length === 0) {
@@ -1093,7 +1644,18 @@
       
       cell.classList.add('hint');
       setTimeout(() => cell.classList.remove('hint'), 1000);
-      showToast(`Hint: Look for "${word}" - this "${cellLetter}" is part of it!`);
+      
+      // Show hint message in chat instead of toast
+      addChatMessage('System', `Hint: Look for "${word}" - this "${cellLetter}" is part of it!`, 'neutral');
+      
+      // Trigger character quote for hint usage
+      const now = Date.now();
+      if (now - lastHintTime > 30000) { // Only show character messages every 30 seconds
+        setTimeout(() => {
+          showQuote('hintUsed');
+        }, 800);
+        lastHintTime = now;
+      }
     }
 
     // Responsiveness: compute cell size to fit container width

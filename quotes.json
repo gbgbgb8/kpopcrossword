@@ -1,0 +1,194 @@
+{
+    "gameStart": [
+      {
+        "character": "Celine",
+        "text": "The world will know you as pop stars, but you will be much more than that. You will be Hunters.",
+        "type": "system"
+      },
+      {
+        "character": "Rumi",
+        "text": "Ready to hunt some words? Let's show these demons what we're made of!",
+        "type": "system"
+      },
+      {
+        "character": "Mira",
+        "text": "Time to slay this puzzle like we slay demons!",
+        "type": "system"
+      }
+    ],
+    "wordFound": [
+      {
+        "character": "Zoey",
+        "text": "Our fans give us strength. Their screams, their love—that's our power!",
+        "type": "positive"
+      },
+      {
+        "character": "Mira",
+        "text": "We're not just slaying demons; we're slaying the stage!",
+        "type": "positive"
+      },
+      {
+        "character": "Celine",
+        "text": "Our music ignites the soul and brings people together.",
+        "type": "positive"
+      },
+      {
+        "character": "Rumi",
+        "text": "No more hiding, I'll be shining, like I'm born to be.",
+        "type": "positive"
+      },
+      {
+        "character": "Jinu",
+        "text": "I'm not here to mock you. I'm here to help you.",
+        "type": "positive"
+      }
+    ],
+    "hintUsed": [
+      {
+        "character": "Celine",
+        "text": "Don't be afraid to ask for guidance. Even Hunters need support.",
+        "type": "neutral"
+      },
+      {
+        "character": "Jinu",
+        "text": "Sometimes a little help reveals the path forward.",
+        "type": "neutral"
+      }
+    ],
+    "gameWon": [
+      {
+        "character": "Rumi",
+        "text": "All those fears, it's the Demon talking. But tomorrow, we can win this war.",
+        "type": "positive"
+      },
+      {
+        "character": "Zoey",
+        "text": "We don't care if you're a demon or an idol. You're our team. That's all that matters.",
+        "type": "positive"
+      },
+      {
+        "character": "Mira",
+        "text": "Victory! Another demon defeated through the power of teamwork!",
+        "type": "positive"
+      }
+    ],
+    "struggling": [
+      {
+        "character": "Gwi-Ma",
+        "text": "Your shame is my strength. Every doubt, every fear—it feeds me.",
+        "type": "negative"
+      },
+      {
+        "character": "Gwi-Ma",
+        "text": "Abandon your friends, your family. Serve me, and you'll have everything you ever wanted.",
+        "type": "negative"
+      },
+      {
+        "character": "Rumi",
+        "text": "My voice is gone… I'm nothing without it.",
+        "type": "negative"
+      }
+    ],
+    "quotes": [
+      {
+        "character": "Celine",
+        "text": "The world will know you as pop stars, but you will be much more than that. You will be Hunters.",
+        "type": "positive"
+      },
+      {
+        "character": "Rumi",
+        "text": "All those fears, it’s the Demon talking. But tomorrow, we can win this war.",
+        "type": "positive"
+      },
+      {
+        "character": "Mira",
+        "text": "I know our faults and fears must never be seen, but look, I’m kind of a difficult person. Overly blunt, short-fused, highly aggressive. My whole life, those things were a liability. But somehow, with you guys, they’re okay.",
+        "type": "positive"
+      },
+      {
+        "character": "Zoey",
+        "text": "We don’t care if you’re a demon or an idol. You’re our Rumi. That’s all that matters.",
+        "type": "positive"
+      },
+      {
+        "character": "Celine",
+        "text": "Our music ignites the soul and brings people together.",
+        "type": "positive"
+      },
+      {
+        "character": "Rumi",
+        "text": "This is the battle for hearts and minds. A battle for the fans. And what’s the biggest battlefield of them all? The Idol Awards.",
+        "type": "positive"
+      },
+      {
+        "character": "Jinu",
+        "text": "I’m not here to mock you. I’m here to help you.",
+        "type": "positive"
+      },
+      {
+        "character": "Mira",
+        "text": "We’re not just slaying demons; we’re slaying the stage!",
+        "type": "positive"
+      },
+      {
+        "character": "Zoey",
+        "text": "Our fans give us strength. Their screams, their love—that's our power!",
+        "type": "positive"
+      },
+      {
+        "character": "Rumi",
+        "text": "No more hiding, I’ll be shining, like I’m born to be.",
+        "type": "positive"
+      },
+      {
+        "character": "Gwi-Ma",
+        "text": "My little soda pop… it’s catchy.",
+        "type": "negative"
+      },
+      {
+        "character": "Rumi",
+        "text": "Celine, do Hunters kill all demons?",
+        "type": "negative"
+      },
+      {
+        "character": "Gwi-Ma",
+        "text": "Your shame is my strength. Every doubt, every fear—it feeds me.",
+        "type": "negative"
+      },
+      {
+        "character": "Jinu",
+        "text": "You’re Not Good speaks to my past and the choices I made that led me to become a demon.",
+        "type": "negative"
+      },
+      {
+        "character": "Rumi",
+        "text": "You never loved me for who I really was, Celine. You wanted me to hide!",
+        "type": "negative"
+      },
+      {
+        "character": "Saja Boys (Baby Saja)",
+        "text": "Make me wanna flip the top! Every little drip and drop, fizz and pop. It’s gettin’ hot.",
+        "type": "negative"
+      },
+      {
+        "character": "Zoey",
+        "text": "They’re… magicians! I mean demons, obviously demons. Hahahaha, I’m not like that, right?!",
+        "type": "negative"
+      },
+      {
+        "character": "Gwi-Ma",
+        "text": "Abandon your friends, your family. Serve me, and you’ll have everything you ever wanted.",
+        "type": "negative"
+      },
+      {
+        "character": "Rumi",
+        "text": "My voice is gone… I’m nothing without it.",
+        "type": "negative"
+      },
+      {
+        "character": "Celine",
+        "text": "Hide your marks, Rumi. Perfection is what makes you a Hunter.",
+        "type": "negative"
+      }
+    ]
+  }
