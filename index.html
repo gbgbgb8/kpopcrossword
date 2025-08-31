@@ -460,20 +460,39 @@
     </div>
   </div>
 
-  <script>
-    // Configuration
-    const BASE_WORDS = [
-      "HUNTRX",
-      "RUMI",
-      "MIRA",
-      "ZOEY",
-      "GWIMA",
-      "HONMOON",
-      "SAJABOYS",
-      "CELINE",
-      "JINU",
-      "GOLDEN"
-    ];
+      <script>
+      // Configuration
+      let CORE_WORDS = []; // Highly specific K-pop Demon Hunter words
+      let GENERAL_WORDS = []; // General movie-related words
+      const CORE_WORDS_PER_GAME = 5;
+      const GENERAL_WORDS_PER_GAME = 5;
+      const TOTAL_WORDS_PER_GAME = CORE_WORDS_PER_GAME + GENERAL_WORDS_PER_GAME;
+      
+      const FALLBACK_CORE_WORDS = [
+        "HUNTRX",
+        "RUMI",
+        "MIRA", 
+        "ZOEY",
+        "GWIMA",
+        "HONMOON",
+        "SAJABOYS",
+        "CELINE",
+        "JINU",
+        "GOLDEN"
+      ];
+      
+      const FALLBACK_GENERAL_WORDS = [
+        "DEMON",
+        "HUNTER",
+        "KPOP",
+        "IDOL",
+        "MUSIC",
+        "DANCE",
+        "STAGE",
+        "PERFORMANCE",
+        "BATTLE",
+        "MAGIC"
+      ];
 
     // Utility helpers
     const $ = (sel) => document.querySelector(sel);
@@ -486,6 +505,93 @@
       t.classList.add('show');
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => t.classList.remove('show'), 1600);
+    }
+
+    // Load core words from external file
+    async function loadCoreWordlist() {
+      try {
+        const response = await fetch('wordlist.txt');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const text = await response.text();
+        const words = text.split('\n')
+          .map(word => word.trim().toUpperCase())
+          .filter(word => word.length > 0 && word.length <= 12);
+        
+        if (words.length === 0) {
+          throw new Error('No valid words found in wordlist.txt');
+        }
+        
+        CORE_WORDS = words;
+        console.log(`Loaded ${CORE_WORDS.length} core words from wordlist.txt`);
+        return true;
+      } catch (error) {
+        console.error('Failed to load core wordlist:', error);
+        CORE_WORDS = [...FALLBACK_CORE_WORDS];
+        return false;
+      }
+    }
+
+    // Load general words from external file
+    async function loadGeneralWordlist() {
+      try {
+        const response = await fetch('wordlist_general.txt');
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        const text = await response.text();
+        const words = text.split('\n')
+          .map(word => word.trim().toUpperCase())
+          .filter(word => word.length > 0 && word.length <= 12);
+        
+        if (words.length === 0) {
+          throw new Error('No valid words found in wordlist_general.txt');
+        }
+        
+        GENERAL_WORDS = words;
+        console.log(`Loaded ${GENERAL_WORDS.length} general words from wordlist_general.txt`);
+        return true;
+      } catch (error) {
+        console.error('Failed to load general wordlist:', error);
+        GENERAL_WORDS = [...FALLBACK_GENERAL_WORDS];
+        return false;
+      }
+    }
+
+    // Load both wordlists
+    async function loadWordlists() {
+      const [coreLoaded, generalLoaded] = await Promise.all([
+        loadCoreWordlist(),
+        loadGeneralWordlist()
+      ]);
+      
+      if (!coreLoaded || !generalLoaded) {
+        showToast('Using fallback wordlists (some files not found)');
+      }
+      
+      return coreLoaded && generalLoaded;
+    }
+
+    // Select random words from both lists (5 core + 5 general)
+    function selectRandomWords() {
+      const coreWords = selectWordsFromList(CORE_WORDS, FALLBACK_CORE_WORDS, CORE_WORDS_PER_GAME);
+      const generalWords = selectWordsFromList(GENERAL_WORDS, FALLBACK_GENERAL_WORDS, GENERAL_WORDS_PER_GAME);
+      
+      return [...coreWords, ...generalWords];
+    }
+
+    // Helper function to select words from a specific list
+    function selectWordsFromList(wordList, fallbackList, count) {
+      const words = wordList.length > 0 ? wordList : fallbackList;
+      
+      if (words.length <= count) {
+        return [...words];
+      }
+      
+      // Shuffle and pick random words
+      const shuffled = [...words].sort(() => Math.random() - 0.5);
+      return shuffled.slice(0, count);
     }
 
     // Game State
@@ -600,7 +706,10 @@
       const total = words.length;
       const found = foundWords.size;
       $('#progress').textContent = `${found} / ${total} Found`;
-      $('#stats').textContent = `Grid ${GRID_SIZE}×${GRID_SIZE} • ${total} words`;
+      const coreCount = CORE_WORDS.length;
+      const generalCount = GENERAL_WORDS.length;
+      const wordCount = (coreCount > 0 || generalCount > 0) ? ` • ${coreCount} core + ${generalCount} general words` : '';
+      $('#stats').textContent = `Grid ${GRID_SIZE}×${GRID_SIZE} • ${total} words${wordCount}`;
     }
 
     function markWordFound(word) {
@@ -777,9 +886,15 @@
       }, false);
     }
 
-    function generatePuzzle() {
-      // Prepare words and grid size
-      words = sanitizeWords(BASE_WORDS);
+    async function generatePuzzle() {
+      // Ensure wordlists are loaded
+      if (CORE_WORDS.length === 0 || GENERAL_WORDS.length === 0) {
+        await loadWordlists();
+      }
+      
+      // Select random words for this game (5 core + 5 general)
+      const selectedWords = selectRandomWords();
+      words = sanitizeWords(selectedWords);
       GRID_SIZE = pickGridSize(words);
 
       placedWordPaths.clear();
@@ -815,13 +930,13 @@
       bindGridEvents();
     }
 
-    function init() {
-      $('#newGameBtn').addEventListener('click', () => {
-        generatePuzzle();
+    async function init() {
+      $('#newGameBtn').addEventListener('click', async () => {
+        await generatePuzzle();
       });
-      $('#newGameBtn2').addEventListener('click', () => {
+      $('#newGameBtn2').addEventListener('click', async () => {
         $('#winModal').classList.remove('open');
-        generatePuzzle();
+        await generatePuzzle();
       });
       $('#closeWin').addEventListener('click', () => {
         $('#winModal').classList.remove('open');
@@ -845,7 +960,10 @@
         }
       }, { passive: true });
 
-      generatePuzzle();
+      // Load wordlists and generate initial puzzle
+      await loadWordlists();
+      await generatePuzzle();
+      
       // Observe size changes
       window.addEventListener('resize', resizeGrid);
       window.addEventListener('orientationchange', resizeGrid);
