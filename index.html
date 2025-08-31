@@ -270,6 +270,11 @@
       -webkit-tap-highlight-color: transparent;
       cursor: pointer;
       position: relative;
+      padding: 0; /* Override button padding to center text */
+      margin: 0; /* Ensure no margin */
+      width: var(--cell-size);
+      height: var(--cell-size);
+      overflow: hidden; /* Prevent text overflow */
     }
 
     .cell:hover { background: rgba(255,255,255,0.10); }
