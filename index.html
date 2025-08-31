@@ -227,7 +227,7 @@
       grid-template-columns: repeat(var(--board-size), var(--cell-size));
       grid-auto-rows: var(--cell-size);
       gap: var(--gap);
-      touch-action: none; /* better pointer/touch handling */
+      touch-action: pan-x pan-y; /* Allow scrolling but prevent pinch zoom */
       user-select: none;
       width: 100%;
       max-width: 100%;
@@ -237,15 +237,22 @@
       -ms-user-select: none;
     }
 
-    /* Prevent zoom on double tap for mobile */
-    @media (max-width: 900px) {
+    .grid.dragging {
+      touch-action: none; /* Disable all touch actions during drag */
+    }
+
+    /* iOS Safari specific fixes */
+    @supports (-webkit-touch-callout: none) {
       .grid {
-        touch-action: manipulation;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
       }
       
       .cell {
-        -webkit-tap-highlight-color: transparent;
-        touch-action: manipulation;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+        user-select: none;
       }
     }
 
@@ -260,6 +267,9 @@
       color: #e8ebff;
       box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
       transition: background 0.15s ease, color 0.15s ease, transform 0.05s ease;
+      -webkit-tap-highlight-color: transparent;
+      cursor: pointer;
+      position: relative;
     }
 
     .cell:hover { background: rgba(255,255,255,0.10); }
@@ -615,11 +625,21 @@
     let hoverCells = [];  // current preview path
 
     function getCellFromEvent(ev) {
+      // For touch events, use the touch point
+      if (ev.touches && ev.touches.length > 0) {
+        const touch = ev.touches[0];
+        const elAt = document.elementFromPoint(touch.clientX, touch.clientY);
+        if (elAt && elAt.classList && elAt.classList.contains('cell')) return elAt;
+        return null;
+      }
+      
+      // For mouse events or direct target
       if (ev.target && ev.target.classList && ev.target.classList.contains('cell')) {
         return ev.target;
       }
-      const point = ('touches' in ev) ? ev.touches[0] : ev;
-      const elAt = document.elementFromPoint(point.clientX, point.clientY);
+      
+      // Fallback for other pointer events
+      const elAt = document.elementFromPoint(ev.clientX, ev.clientY);
       if (elAt && elAt.classList && elAt.classList.contains('cell')) return elAt;
       return null;
     }
@@ -646,22 +666,32 @@
     function handlePointerDown(ev) {
       const cellEl = getCellFromEvent(ev);
       if (!cellEl) return;
+      
       isDragging = true;
       startCell = { r: Number(cellEl.dataset.r), c: Number(cellEl.dataset.c) };
       clearHover();
       cellEl.classList.add('selecting');
       hoverCells = [cellEl];
+      
+      // Add dragging class to grid to change touch-action
+      const grid = document.getElementById('grid');
+      if (grid) grid.classList.add('dragging');
+      
       ev.preventDefault();
+      ev.stopPropagation();
     }
 
     function handlePointerMove(ev) {
       if (!isDragging || !startCell) return;
+      
       const cellEl = getCellFromEvent(ev);
       if (!cellEl) return;
+      
       const r1 = Number(cellEl.dataset.r);
       const c1 = Number(cellEl.dataset.c);
       const path = computeLinePath(startCell.r, startCell.c, r1, c1);
       if (path.length === 0) return;
+      
       clearHover();
       for (const { r, c } of path) {
         const selector = `.cell[data-r="${r}"][data-c="${c}"]`;
@@ -671,13 +701,26 @@
           hoverCells.push(elc);
         }
       }
+      
       ev.preventDefault();
+      ev.stopPropagation();
     }
 
     function handlePointerUp(ev) {
       if (!isDragging) return;
+      
       isDragging = false;
-      if (hoverCells.length === 0) return clearHover();
+      
+      // Remove dragging class from grid
+      const grid = document.getElementById('grid');
+      if (grid) grid.classList.remove('dragging');
+      
+      if (hoverCells.length === 0) {
+        clearHover();
+        startCell = null;
+        return;
+      }
+      
       const letters = hoverCells.map(c => c.textContent).join('');
       const reversed = letters.split('').reverse().join('');
 
@@ -689,20 +732,44 @@
         showToast(`Found ${matched}!`);
         markWordFound(matched);
       }
+      
       clearHover();
       startCell = null;
       ev.preventDefault();
+      ev.stopPropagation();
     }
 
     function bindGridEvents() {
       const grid = $('#grid');
+      
+      // Mouse events for desktop
       grid.addEventListener('mousedown', handlePointerDown);
       grid.addEventListener('mousemove', handlePointerMove);
       window.addEventListener('mouseup', handlePointerUp);
 
-      grid.addEventListener('touchstart', handlePointerDown, { passive: false });
-      grid.addEventListener('touchmove', handlePointerMove, { passive: false });
-      window.addEventListener('touchend', handlePointerUp, { passive: false });
+      // Touch events for mobile - using capture phase for better iOS support
+      grid.addEventListener('touchstart', handlePointerDown, { passive: false, capture: true });
+      grid.addEventListener('touchmove', handlePointerMove, { passive: false, capture: true });
+      window.addEventListener('touchend', handlePointerUp, { passive: false, capture: true });
+      window.addEventListener('touchcancel', handlePointerUp, { passive: false, capture: true });
+      
+      // Prevent context menu on long press
+      grid.addEventListener('contextmenu', (e) => {
+        if (isDragging) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+      
+      // iOS Safari specific: prevent double-tap zoom
+      let lastTouchEnd = 0;
+      grid.addEventListener('touchend', (e) => {
+        const now = (new Date()).getTime();
+        if (now - lastTouchEnd <= 300) {
+          e.preventDefault();
+        }
+        lastTouchEnd = now;
+      }, false);
     }
 
     function generatePuzzle() {
@@ -757,6 +824,21 @@
       $('#hintBtn').addEventListener('click', () => {
         showHint();
       });
+
+      // Prevent document scrolling during touch drag on iOS
+      document.addEventListener('touchmove', (e) => {
+        if (isDragging) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Prevent touch actions that might interfere with our game
+      document.addEventListener('touchstart', (e) => {
+        if (e.target.closest('.grid')) {
+          // Allow our game to handle this
+          return;
+        }
+      }, { passive: true });
 
       generatePuzzle();
       // Observe size changes
