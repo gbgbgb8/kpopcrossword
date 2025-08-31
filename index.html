@@ -177,7 +177,7 @@
 
     .controls { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    button, .chip {
+    button, .chip, select {
       appearance: none;
       border: 1px solid rgba(255,255,255,0.14);
       background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.06));
@@ -188,9 +188,24 @@
       font-weight: 600;
       letter-spacing: 0.3px;
       transition: transform 0.08s ease, background 0.2s ease, border-color 0.2s ease;
+      font-family: inherit;
+      font-size: inherit;
     }
-    button:hover { transform: translateY(-1px); }
+    button:hover, select:hover { transform: translateY(-1px); }
     button:active { transform: translateY(0); }
+    
+    select {
+      background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23f3f5ff' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.5' d='m6 8 4 4 4-4'/%3e%3c/svg%3e");
+      background-position: right 8px center;
+      background-repeat: no-repeat;
+      background-size: 16px;
+      padding-right: 36px;
+    }
+    
+    select option {
+      background: var(--bg-2);
+      color: var(--text);
+    }
 
     .stats {
       display: flex;
@@ -428,6 +443,11 @@
         <div class="controls">
           <button id="newGameBtn" title="Create a new randomized puzzle">New Game</button>
           <button id="hintBtn" title="Highlight a helpful letter">Hint</button>
+          <select id="difficultySelect" title="Choose difficulty level">
+            <option value="easy">Easy</option>
+            <option value="medium" selected>Medium</option>
+            <option value="hard">Hard</option>
+          </select>
         </div>
       </div>
       <div class="stats" id="stats"></div>
@@ -467,6 +487,46 @@
       const CORE_WORDS_PER_GAME = 5;
       const GENERAL_WORDS_PER_GAME = 5;
       const TOTAL_WORDS_PER_GAME = CORE_WORDS_PER_GAME + GENERAL_WORDS_PER_GAME;
+      
+      // Difficulty settings
+      let currentDifficulty = 'medium';
+      const DIFFICULTY_SETTINGS = {
+        easy: {
+          name: 'Easy',
+          allowedDirections: [
+            { dr: 0, dc: 1 },   // right
+            { dr: 1, dc: 0 },   // down
+          ],
+          backwardsChance: 0.1, // 10% chance of backwards words
+          description: 'Words only go right and down, rarely backwards'
+        },
+        medium: {
+          name: 'Medium', 
+          allowedDirections: [
+            { dr: 0, dc: 1 },   // right
+            { dr: 0, dc: -1 },  // left
+            { dr: 1, dc: 0 },   // down
+            { dr: -1, dc: 0 },  // up
+          ],
+          backwardsChance: 0.4, // 40% chance of backwards words
+          description: 'Words go in 4 directions, some backwards'
+        },
+        hard: {
+          name: 'Hard',
+          allowedDirections: [
+            { dr: 0, dc: 1 },   // right
+            { dr: 0, dc: -1 },  // left
+            { dr: 1, dc: 0 },   // down
+            { dr: -1, dc: 0 },  // up
+            { dr: 1, dc: 1 },   // down-right
+            { dr: 1, dc: -1 },  // down-left
+            { dr: -1, dc: 1 },  // up-right
+            { dr: -1, dc: -1 }  // up-left
+          ],
+          backwardsChance: 0.6, // 60% chance of backwards words
+          description: 'Words go in all 8 directions, often backwards'
+        }
+      };
       
       const FALLBACK_CORE_WORDS = [
         "HUNTRX",
@@ -600,17 +660,10 @@
     let placedWordPaths = new Map(); // word -> array of {r,c}
     let foundWords = new Set();
 
-    // Directions: 8-neighborhood
-    const DIRS = [
-      { dr: 0, dc: 1 },  // right
-      { dr: 0, dc: -1 }, // left
-      { dr: 1, dc: 0 },  // down
-      { dr: -1, dc: 0 }, // up
-      { dr: 1, dc: 1 },  // down-right
-      { dr: 1, dc: -1 }, // down-left
-      { dr: -1, dc: 1 }, // up-right
-      { dr: -1, dc: -1 } // up-left
-    ];
+    // Get current difficulty directions
+    function getCurrentDirections() {
+      return DIFFICULTY_SETTINGS[currentDifficulty].allowedDirections;
+    }
 
     function sanitizeWords(rawWords) {
       return rawWords
@@ -643,8 +696,10 @@
     function placeWord(grid, word) {
       const n = grid.length;
       const tries = 400;
+      const directions = getCurrentDirections();
+      
       for (let t = 0; t < tries; t++) {
-        const dir = DIRS[randInt(0, DIRS.length - 1)];
+        const dir = directions[randInt(0, directions.length - 1)];
         const r = randInt(0, n - 1);
         const c = randInt(0, n - 1);
         if (!canPlace(grid, word, r, c, dir.dr, dir.dc)) continue;
@@ -708,8 +763,34 @@
       $('#progress').textContent = `${found} / ${total} Found`;
       const coreCount = CORE_WORDS.length;
       const generalCount = GENERAL_WORDS.length;
-      const wordCount = (coreCount > 0 || generalCount > 0) ? ` • ${coreCount} core + ${generalCount} general words` : '';
+      const difficultyName = DIFFICULTY_SETTINGS[currentDifficulty].name;
+      const wordCount = (coreCount > 0 || generalCount > 0) ? ` • ${coreCount} core + ${generalCount} general words • ${difficultyName}` : ` • ${difficultyName}`;
       $('#stats').textContent = `Grid ${GRID_SIZE}×${GRID_SIZE} • ${total} words${wordCount}`;
+    }
+
+    // Difficulty management
+    function loadDifficulty() {
+      const saved = localStorage.getItem('kpop-wordsearch-difficulty');
+      if (saved && DIFFICULTY_SETTINGS[saved]) {
+        currentDifficulty = saved;
+      }
+      const select = $('#difficultySelect');
+      if (select) {
+        select.value = currentDifficulty;
+      }
+    }
+
+    function saveDifficulty() {
+      localStorage.setItem('kpop-wordsearch-difficulty', currentDifficulty);
+    }
+
+    function changeDifficulty(newDifficulty) {
+      if (DIFFICULTY_SETTINGS[newDifficulty]) {
+        currentDifficulty = newDifficulty;
+        saveDifficulty();
+        updateProgress();
+        showToast(`Difficulty changed to ${DIFFICULTY_SETTINGS[newDifficulty].name}`);
+      }
     }
 
     function markWordFound(word) {
@@ -910,14 +991,19 @@
 
         let allOk = true;
         const shuffled = [...words].sort(() => Math.random() - 0.5).sort((a, b) => b.length - a.length);
+        const backwardsChance = DIFFICULTY_SETTINGS[currentDifficulty].backwardsChance;
+        
         for (const w of shuffled) {
-          // Randomly decide forward or backward placement to increase variety
-          const forward = Math.random() < 0.5;
+          // Use difficulty-based backwards chance
+          const forward = Math.random() > backwardsChance;
           const target = forward ? w : w.split('').reverse().join('');
           const path = placeWord(grid, target);
           if (!path) { allOk = false; break; }
+          
           // Store path under canonical word (forward spelling)
-          placedWordPaths.set(w, path);
+          // If word was placed backwards, we need to reverse the path so it matches the forward word
+          const correctPath = forward ? path : [...path].reverse();
+          placedWordPaths.set(w, correctPath);
         }
         if (allOk) break;
       }
@@ -944,6 +1030,12 @@
       $('#hintBtn').addEventListener('click', () => {
         showHint();
       });
+      $('#difficultySelect').addEventListener('change', (e) => {
+        changeDifficulty(e.target.value);
+      });
+
+      // Load saved difficulty preference
+      loadDifficulty();
 
       // Prevent document scrolling during touch drag on iOS
       document.addEventListener('touchmove', (e) => {
@@ -980,12 +1072,28 @@
       }
       const word = remaining[randInt(0, remaining.length - 1)];
       const path = placedWordPaths.get(word);
-      if (!path || path.length === 0) return;
+      if (!path || path.length === 0) {
+        console.error(`No path found for word: ${word}`);
+        return;
+      }
+      
       const { r, c } = path[randInt(0, path.length - 1)];
       const cell = document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
-      if (!cell) return;
+      if (!cell) {
+        console.error(`No cell found at position [${r}, ${c}] for word: ${word}`);
+        return;
+      }
+      
+      // Verify the cell contains a letter from the word
+      const cellLetter = cell.textContent;
+      if (!word.includes(cellLetter)) {
+        console.error(`Hint error: Cell at [${r}, ${c}] contains "${cellLetter}" but word "${word}" doesn't contain this letter`);
+        return;
+      }
+      
       cell.classList.add('hint');
       setTimeout(() => cell.classList.remove('hint'), 1000);
+      showToast(`Hint: Look for "${word}" - this "${cellLetter}" is part of it!`);
     }
 
     // Responsiveness: compute cell size to fit container width
